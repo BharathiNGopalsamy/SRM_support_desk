@@ -3,13 +3,15 @@
 import { useState } from "react";
 import Link from "next/link";
 import StatusBadge from "@/components/status-badge";
-import { tickets, type TicketStatus } from "@/lib/tickets";
+import type { TicketStatus } from "@/lib/tickets";
+import { useTickets } from "@/lib/ticket-store";
 
 type Filter = "All" | TicketStatus;
 
 const filters: Filter[] = ["All", "Open", "In progress", "Closed"];
 
 export default function Home() {
+  const tickets = useTickets();
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<Filter>("All");
 
@@ -23,10 +25,20 @@ export default function Home() {
   return (
     <main className="min-h-screen bg-white px-6 py-10 text-gray-900">
       <div className="mx-auto max-w-4xl">
-        <h1 className="text-3xl font-bold text-blue-700">Support Desk</h1>
-        <p className="mt-2 text-gray-600">
-          Report problems on campus and track their status.
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="text-3xl font-bold text-blue-700">Support Desk</h1>
+            <p className="mt-2 text-gray-600">
+              Report problems on campus and track their status.
+            </p>
+          </div>
+          <Link
+            href="/tickets/new"
+            className="rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700"
+          >
+            New Ticket
+          </Link>
+        </div>
 
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <input

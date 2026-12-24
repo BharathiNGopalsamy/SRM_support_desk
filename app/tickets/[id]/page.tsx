@@ -1,14 +1,14 @@
-import Link from "next/link";
-import StatusBadge from "@/components/status-badge";
-import { tickets } from "@/lib/tickets";
+"use client";
 
-export default async function TicketPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
-  const { id } = await params;
-  const ticket = tickets.find((item) => String(item.id) === id);
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import StatusBadge from "@/components/status-badge";
+import { useTickets } from "@/lib/ticket-store";
+
+export default function TicketPage() {
+  const params = useParams<{ id: string }>();
+  const allTickets = useTickets();
+  const ticket = allTickets.find((item) => String(item.id) === String(params.id));
 
   return (
     <main className="min-h-screen bg-white px-6 py-10 text-gray-900">
