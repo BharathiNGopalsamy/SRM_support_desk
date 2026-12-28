@@ -1,19 +1,55 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import StatusBadge from "@/components/status-badge";
-import type { TicketStatus } from "@/lib/tickets";
-import { useTickets } from "@/lib/ticket-store";
+import type { Ticket, TicketStatus } from "@/lib/tickets";
 
 type Filter = "All" | TicketStatus;
 
 const filters: Filter[] = ["All", "Open", "In progress", "Closed"];
 
 export default function Home() {
-  const tickets = useTickets();
+  const [tickets, setTickets] = useState<Ticket[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<Filter>("All");
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadTickets() {
+      try {
+        const response = await fetch("/api/tickets", { cache: "no-store" });
+        const data = await response.json().catch(() => null);
+
+        if (!response.ok) {
+          throw new Error(
+            data && typeof data.error === "string"
+              ? data.error
+              : "Could not load tickets"
+          );
+        }
+
+        if (!cancelled) setTickets(data as Ticket[]);
+      } catch (error) {
+        console.error("Failed to load tickets:", error);
+        if (!cancelled) {
+          setLoadError(
+            error instanceof Error ? error.message : "Could not load tickets"
+          );
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+
+    loadTickets();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const query = search.trim().toLowerCase();
   const visibleTickets = tickets.filter(
@@ -64,7 +100,13 @@ export default function Home() {
         </div>
 
         <div className="mt-6 overflow-hidden rounded-lg border border-blue-200">
-          {visibleTickets.length > 0 ? (
+          {loading ? (
+            <p className="px-4 py-6 text-center text-gray-600">
+              Loading tickets...
+            </p>
+          ) : loadError ? (
+            <p className="px-4 py-6 text-center text-gray-600">{loadError}</p>
+          ) : visibleTickets.length > 0 ? (
             <table className="w-full border-collapse text-left">
               <thead className="bg-blue-600 text-white">
                 <tr>

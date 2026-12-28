@@ -3,7 +3,6 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { addTicket } from "@/lib/ticket-store";
 import type { TicketPriority } from "@/lib/tickets";
 
 const priorities: TicketPriority[] = ["Low", "Medium", "High"];
@@ -14,17 +13,54 @@ export default function NewTicketPage() {
   const [description, setDescription] = useState("");
   const [priority, setPriority] = useState<TicketPriority>("Medium");
   const [titleError, setTitleError] = useState("");
+  const [formError, setFormError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setFormError("");
 
     if (title.trim() === "") {
       setTitleError("Please enter a title");
       return;
     }
 
-    addTicket({ title: title.trim(), description: description.trim(), priority });
-    router.push("/");
+    setSubmitting(true);
+    try {
+      const response = await fetch("/api/tickets", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: title.trim(),
+          description: description.trim(),
+          priority,
+        }),
+        cache: "no-store",
+      });
+      const data = await response.json().catch(() => null);
+
+      if (!response.ok) {
+        const message =
+          data && typeof data.error === "string"
+            ? data.error
+            : "Could not save ticket. Please try again.";
+
+        if (response.status === 400 && message === "Please enter a title") {
+          setTitleError(message);
+        } else {
+          console.error("Failed to save ticket:", message);
+          setFormError(message);
+        }
+        return;
+      }
+
+      router.push("/");
+    } catch (error) {
+      console.error("Failed to save ticket:", error);
+      setFormError("Could not save ticket. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -104,11 +140,16 @@ export default function NewTicketPage() {
               </select>
             </div>
 
+            {formError && (
+              <p className="font-medium text-blue-700">{formError}</p>
+            )}
+
             <button
               type="submit"
-              className="rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700"
+              disabled={submitting}
+              className="rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
             >
-              Submit
+              {submitting ? "Submitting..." : "Submit"}
             </button>
           </form>
         </div>
