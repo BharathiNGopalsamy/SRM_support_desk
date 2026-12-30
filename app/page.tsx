@@ -67,12 +67,20 @@ export default function Home() {
               Report problems on campus and track their status.
             </p>
           </div>
-          <Link
-            href="/tickets/new"
-            className="rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700"
-          >
-            New Ticket
-          </Link>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link
+              href="/settings"
+              className="rounded-lg border border-blue-200 px-4 py-2 font-semibold text-blue-700 hover:bg-blue-50"
+            >
+              AI Settings
+            </Link>
+            <Link
+              href="/tickets/new"
+              className="rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700"
+            >
+              New Ticket
+            </Link>
+          </div>
         </div>
 
         <div className="mt-6 flex flex-wrap items-center gap-3">

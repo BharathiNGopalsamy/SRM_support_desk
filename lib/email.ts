@@ -66,12 +66,14 @@ export async function sendTicketRaisedEmail(ticket: TicketEmailData) {
 export async function sendTicketReplyEmail(
   ticket: TicketEmailData,
   reply: ReplyEmailData
-) {
+): Promise<boolean> {
   try {
     await sendMail(`Ticket ${ticket.id} answered`, reply.body);
+    return true;
   } catch (error) {
     console.error(
       `Email failed for ticket ${ticket.id} (answered): ${safeErrorReason(error)}`
     );
+    return false;
   }
 }
