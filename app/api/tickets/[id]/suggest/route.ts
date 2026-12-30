@@ -139,8 +139,15 @@ export async function POST(
         `POST /api/tickets/${id}/suggest could not decrypt key:`,
         error instanceof Error ? error.message : "unknown error"
       );
+      const secret = process.env.SETTINGS_SECRET;
+      const secretIsValid =
+        typeof secret === "string" && /^[0-9a-fA-F]{64}$/.test(secret);
       return NextResponse.json(
-        { error: "Could not read the saved AI key. Check SETTINGS_SECRET." },
+        {
+          error: secretIsValid
+            ? "The saved AI key cannot be read. Go to Settings and save the API key again."
+            : "SETTINGS_SECRET is missing or is not 64 hex characters. Fix it, restart the server, then save the API key again in Settings.",
+        },
         { status: 500, headers: noStore }
       );
     }
